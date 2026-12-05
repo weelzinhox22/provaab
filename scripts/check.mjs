@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { loadAssets } from '../server.mjs';
 
 const assets = await loadAssets();
@@ -16,4 +16,10 @@ for (const icon of manifest.icons) {
 }
 const env = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
 if (!env.split(/\r?\n/).includes('.env')) throw new Error('O arquivo de segredos precisa ser ignorado.');
-console.log('PWA validado. ' + assets.size + ' arquivos públicos no pacote offline.');
+const output = new URL('../dist/', import.meta.url);
+await Promise.all([...assets].map(async ([path, content]) => {
+  const target = new URL('.' + path, output);
+  await mkdir(new URL('.', target), { recursive: true });
+  await writeFile(target, content);
+}));
+console.log('PWA validado. ' + assets.size + ' arquivos públicos preparados em dist/.');

@@ -6,6 +6,8 @@ import { apostilaCards, apostilaQuestions, chapters, getApostila } from '../publ
 import { examPool, flashcards, isCorrect, questions, schedule, streak, tutorContext } from '../public/data/study.js';
 import { markdown } from '../public/markdown.js';
 import { parseTutorAnswer } from '../tutor-format.mjs';
+import statusFunction from '../api/status.js';
+import tutorFunction from '../api/tutor.js';
 import { arcadeGame, gameExists, newGame, play } from '../public/arcade.js';
 import { makeServer } from '../server.mjs';
 
@@ -62,6 +64,21 @@ test('tutor limita a avaliação ao modo oral e a citações reais do aluno', ()
   const oral = parseTutorAnswer(payload, 'oral', 'A perda proprioceptiva pode causar ataxia sensitiva.');
   assert.deepEqual(oral.feedback.map(item => item.concept), ['Marcha', 'Dorsiflexão']);
   assert.equal(parseTutorAnswer('Retorno fora do formato.', 'oral', 'Qualquer resposta.'), null);
+});
+
+test('Vercel pode executar as funções sem iniciar o servidor local', async () => {
+  const status = await statusFunction.fetch(new Request('https://provaab.vercel.app/api/status'));
+  assert.equal(status.status, 200);
+  assert.deepEqual(await status.json(), { tutorConfigured: Boolean(process.env.GROQ_API_KEY) });
+
+  const request = new Request('https://provaab.vercel.app/api/tutor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://provaab.vercel.app' },
+    body: '{}',
+  });
+  const response = await tutorFunction.fetch(request);
+  assert.equal(response.status, process.env.GROQ_API_KEY ? 400 : 503);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
 });
 
 test('todos os jogos abrem e os principais tipos registram progresso', () => {

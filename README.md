@@ -22,6 +22,10 @@ O endereço padrão é local ao computador que executa o Node. Para acesso por o
 
 A chave é lida pelo servidor no arquivo `.env`, que é ignorado pelo Git. O navegador envia a pergunta e trechos relevantes da apostila para `POST /api/tutor`. O servidor chama a API do Groq com o modelo configurado em `GROQ_MODEL`, cujo padrão é `openai/gpt-oss-20b`. Em **Conversar com Tutor**, a resposta é uma explicação direta. Em **Modo professora**, o tutor avalia a resposta enviada e vincula acertos e correções aos trechos que o estudante escreveu. **Avaliar offline** compara a resposta da pergunta-base com uma rubrica aproximada.
 
+## Deploy na Vercel
+
+Importe o repositório com a raiz do projeto e adicione `GROQ_API_KEY` em **Settings → Environment Variables** para **Production**. O arquivo `vercel.json` executa `npm run build` e serve a interface estática de `dist/`, incluindo o service worker versionado. As funções Node em `api/` atendem `/api/status` e `/api/tutor`. Após configurar a variável, um novo deploy a aplica. A rota `/api/status` informa se há uma chave configurada sem revelar seu valor.
+
 ## Conteúdo e verificação
 
 - `public/PhysioStudy_Apostila.md` é a fonte dos 15 capítulos principais, com unidades, casos integrados, revisão e referências. O PDF pode ser aberto na mesma trilha.
@@ -29,7 +33,7 @@ A chave é lida pelo servidor no arquivo `.env`, que é ignorado pelo Git. O nav
 - `public/data/cases.js` contém 25 casos fictícios, com 11 etapas cada, e o roteiro integrado sobre pé diabético e amputação.
 - `public/data/study.js` concentra o banco de 400 questões, 360 flashcards e as regras de seleção e correção. A apostila contribui com o simulado de 20 questões e 48 cartões de perguntas discursivas.
 - `public/arcade.js` contém 20 jogos do briefing e um laboratório adicional de modulação.
-- `npm.cmd run build` verifica os módulos JavaScript, o manifesto e o inventário do cache offline.
+- `npm.cmd run build` verifica os módulos JavaScript, o manifesto e o inventário do cache offline e gera a saída estática em `dist/`.
 - `npm.cmd test` valida catálogo, filtros, gabaritos, repetição espaçada, jogos e integração HTTP. O teste HTTP requer acesso ao loopback.
 
 Os casos e as simulações são material de estudo. Os modelos de fibras, comportas e energia usam valores ilustrativos. Respostas discursivas locais comparam conceitos-chave e podem deixar de reconhecer respostas válidas.
